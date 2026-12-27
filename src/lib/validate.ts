@@ -395,6 +395,16 @@ const siteDataSchema = z.strictObject({
     real: z.record(z.string(), mediaItemSchema),
   }),
 
+  facilitiesGallery: z
+    .array(
+      z.strictObject({
+        photo: text,
+        caption: text,
+        layout: z.enum(["wide", "tall", "regular"]),
+      }),
+    )
+    .superRefine(unique((tile) => tile.photo, "gallery photo")),
+
   brandTokens: z.strictObject({
     colors: z.strictObject({
       logoBlue: color,
@@ -618,6 +628,15 @@ function crossChecks(data: SiteData): Issue[] {
       });
     }
   }
+
+  data.facilitiesGallery.forEach((tile, t) => {
+    if (!Object.hasOwn(data.media.real, tile.photo)) {
+      issues.push({
+        path: ["facilitiesGallery", t, "photo"],
+        message: `"${tile.photo}" is not a photo in media.real`,
+      });
+    }
+  });
 
   // Test codes identify a test across the whole directory.
   const codes = new Map<string, string>();

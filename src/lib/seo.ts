@@ -4,7 +4,15 @@
  */
 import type { Metadata } from "next";
 import { createElement, type ReactElement } from "react";
-import { brand, contact, type Branch, type Service } from "@/data/site-data";
+import {
+  brand,
+  contact,
+  doctors,
+  founder,
+  type Branch,
+  type Doctor,
+  type Service,
+} from "@/data/site-data";
 import { DAY_KEYS, DAY_NAMES } from "./hours";
 import { SITE_URL } from "./site-url";
 
@@ -106,6 +114,61 @@ export function organizationJsonLd(
         areaServed: "PK",
       })),
     ...(sameAs.length > 0 && { sameAs }),
+  };
+}
+
+/**
+ * schema.org MedicalSpecialty values for the specialties in site-data
+ * `doctors`, only where the mapping is clean. Anything else is left out.
+ */
+const MEDICAL_SPECIALTY: Record<string, string[]> = {
+  Haematology: ["Hematologic"],
+  "Dermatology & Aesthetics": ["Dermatology"],
+  "Cardiac Surgery": ["Cardiovascular", "Surgical"],
+};
+
+/**
+ * People on /about: the organisation (by @id, so it merges with the root
+ * layout's node) gains its founder as a Person, and each doctor is a
+ * Physician whose parent is the organisation. Render it on /about only,
+ * next to the sections it describes.
+ */
+export function aboutPeopleJsonLd(
+  people: { founder: typeof founder; doctors: readonly Doctor[] } = {
+    founder,
+    doctors,
+  },
+): JsonLdObject {
+  const { founder: person } = people;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "MedicalOrganization",
+        "@id": ORGANIZATION_ID,
+        founder: {
+          "@type": "Person",
+          name: person.name,
+          jobTitle: person.role,
+          image: absoluteUrl(person.photo.src),
+        },
+      },
+      ...people.doctors.map((doctor) => {
+        const specialty = MEDICAL_SPECIALTY[doctor.specialty];
+        return {
+          "@type": "Physician",
+          "@id": `${absoluteUrl("/about")}#${doctor.slug}`,
+          name: doctor.name,
+          ...(specialty && {
+            medicalSpecialty: specialty.map(
+              (value) => `https://schema.org/${value}`,
+            ),
+          }),
+          ...(doctor.photo && { image: absoluteUrl(doctor.photo.src) }),
+          parentOrganization: { "@id": ORGANIZATION_ID },
+        };
+      }),
+    ],
   };
 }
 

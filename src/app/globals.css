@@ -753,3 +753,46 @@ html:has(dialog[data-mobile-nav][open]) :is(.vt-whatsapp, .vt-to-top) {
     opacity: 0;
   }
 }
+
+/*
+ * The concave corners either side of the /about history photo's years tab
+ * (like the old site's "Year Experience" tab): white everywhere outside a
+ * quarter circle centred on the top-right corner.
+ */
+@utility notch-fillet {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: radial-gradient(
+    circle at top right,
+    transparent 1.75rem,
+    var(--color-white) calc(1.75rem + 0.5px)
+  );
+}
+
+/*
+ * Facilities lightbox (FacilitiesLightbox.tsx, a native <dialog>): the photo
+ * fades up and the navy backdrop fades in. Opacity and transform only;
+ * nothing under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] {
+    animation: lightbox-in 250ms var(--ease-house);
+  }
+
+  .lightbox[open]::backdrop {
+    animation: lightbox-backdrop 250ms ease-out;
+  }
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes lightbox-backdrop {
+  from {
+    opacity: 0;
+  }
+}

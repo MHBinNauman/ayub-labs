@@ -1,26 +1,31 @@
 import type { Metadata } from "next";
 import { pageTitles } from "@/lib/page-titles";
-import { AboutSplit } from "@/components/sections/AboutTeaser";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { DoctorsSection } from "@/components/sections/DoctorsSection";
-import { QualityPromise } from "@/components/sections/QualityPromise";
+import { FacilitiesGallery } from "@/components/sections/FacilitiesGallery";
+import { FounderMessage } from "@/components/sections/FounderMessage";
+import { HistorySection } from "@/components/sections/HistorySection";
 import {
   RegistrationTiles,
   type RegistrationTile,
 } from "@/components/sections/RegistrationTiles";
-import { StoryTimeline } from "@/components/sections/StoryTimeline";
+import { StatsBand } from "@/components/sections/StatsBand";
 import { PageBanner } from "@/components/ui";
-import { brand, doctors, media, qualityPromise } from "@/data/site-data";
+import { brand, doctors, media } from "@/data/site-data";
 import { routes } from "@/lib/nav";
-import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
+import {
+  aboutPeopleJsonLd,
+  breadcrumbJsonLd,
+  JsonLd,
+  pageMetadata,
+} from "@/lib/seo";
 import {
   branchNames,
   cities,
   joinList,
   resolvedFeatures,
-  storyTimeline,
+  shownStats,
   verifiedRegistrations,
-  whyChooseItems,
 } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -45,55 +50,31 @@ const tiles: RegistrationTile[] = verifiedRegistrations.map((registration) => ({
   registrationNo: registration.registrationNo,
 }));
 
-const promise = qualityPromise.filter((point) => point.verified);
-
 /** The banner's one line, from facts in site-data.ts. */
 const intro = brand.foundedYear.verified
   ? `Serving patients in ${joinList(cities)} since ${brand.foundedYear.value}.`
   : `Serving patients in ${joinList(cities)}.`;
 
-/**
- * The About copy (brand.aboutDraft) is our rewrite and awaits client
- * approval. Visible only under `next dev`; compiled out of production builds.
- */
-function DraftCopyNotice() {
-  if (process.env.NODE_ENV !== "development") return null;
-  return (
-    <p
-      role="note"
-      className="mt-4 max-w-2xl rounded-md border-l-4 border-brand-red bg-surface px-4 py-2 text-sm text-ink"
-    >
-      <strong className="text-brand-red-text">Draft copy.</strong> The client
-      has not approved this introduction yet. (Shown in development only.)
-    </p>
-  );
-}
+/** The computed years stat for the history photo's tab, if it is shown. */
+const years = shownStats.find((stat) => stat.id === "years") ?? null;
 
 export default function AboutPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
+      <JsonLd data={aboutPeopleJsonLd()} />
       <PageBanner
         crumbs={[crumbs[0], { label: crumbs[1].label }]}
-        title={`About ${brand.displayName}`}
+        title={`About ${brand.shortName}`}
         intro={intro}
         media={media.banners.about}
       />
-
-      <AboutSplit
-        headingId="lab-heading"
-        eyebrow="About us"
-        title="Our lab"
-        photo={media.about.lab}
-        body={brand.aboutDraft}
-        note={<DraftCopyNotice />}
-        checklistTitle="Why choose us"
-        items={whyChooseItems}
-      />
-      <StoryTimeline entries={storyTimeline()} />
-      <RegistrationTiles tiles={tiles} />
-      <QualityPromise tagline={brand.tagline.value} points={promise} />
+      <HistorySection years={years} />
+      <FounderMessage />
+      {resolvedFeatures.statsSection && <StatsBand stats={shownStats} />}
       {resolvedFeatures.doctorsSection && <DoctorsSection doctors={doctors} />}
+      <FacilitiesGallery />
+      <RegistrationTiles tiles={tiles} />
       <ContactCTA />
     </>
   );

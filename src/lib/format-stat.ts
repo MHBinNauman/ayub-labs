@@ -25,6 +25,20 @@ export function formatExact(value: number): string {
 }
 
 /**
+ * One in-between frame of a count-up (aria-hidden, never the final text):
+ * compact and rounded so the width stays steady while it runs.
+ */
+export function formatStatFrame(
+  stat: Pick<Stat, "value" | "display">,
+  value: number,
+): string {
+  const number = compact.format(value);
+  return stat.display.includes("{n}")
+    ? stat.display.replace("{n}", number)
+    : number;
+}
+
+/**
  * How a stat's number is shown. A `display` template with "{n}" (e.g. "{n}+"
  * for computed years) wraps the number; otherwise the number is formatted
  * from `value`, never copied from `display`.

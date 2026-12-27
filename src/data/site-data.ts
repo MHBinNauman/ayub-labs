@@ -431,14 +431,16 @@ const karachiYear = Number(new Intl.DateTimeFormat("en-GB", { timeZone: timezone
 export const stats: Stat[] = [
   {
     id: "years",
-    value: karachiYear - brand.foundedYear.value, // computed, never hard-coded
+    // Full years we can state for certain: the founding month is unknown, so one
+    // less than the year difference (same rule as yearsServing() in lib/site.ts).
+    value: karachiYear - brand.foundedYear.value - 1,
     display: "{n}+",
     label: "Years of experience",
     icon: "Award",
     source: "computed",
     clientConfirmed: true,
     show: true,
-    note: "Old site said '9+'. Computed from 2016 it is 10+ in 2026.",
+    note: "Old site said '9+'. Shows 10+ from 2027, or sooner once the client confirms the 2016 opening month.",
   },
   {
     id: "patients-treated",
@@ -606,6 +608,17 @@ export const media: {
   real: realPhotos,
 };
 
+/**
+ * Facilities gallery on /about: a bento of three, in this order
+ * (wide, tall, then the one under the wide tile). Captions are short and
+ * add to the alt text rather than repeat it.
+ */
+export const facilitiesGallery: { photo: RealPhotoKey; caption: string; layout: "wide" | "tall" | "regular" }[] = [
+  { photo: "careArea2", caption: "Patient care area", layout: "wide" },
+  { photo: "xrayRoomPortrait", caption: "X-ray (radiology) room", layout: "tall" },
+  { photo: "entranceSign", caption: "Our entrance", layout: "regular" },
+];
+
 /* ------------------------------------------------------------------ */
 /* 9. BRAND TOKENS (measured from live logo files + theme CSS)         */
 /* ------------------------------------------------------------------ */
@@ -690,4 +703,5 @@ export const openQuestions = [
   "Is the X-ray digital? Any other radiology (ultrasound already listed)?",
   "Spelling: 'Ayyub' (founder) vs 'Ayub' (Dr. Adil). Both correct?",
   "Is 'AFIT' the Armed Forces Institute of Transfusion?",
+  "Which month in 2016 did Ayyub Labs open? (Until we know, the site says '9+ years', not '10+'.)",
 ] as const;
