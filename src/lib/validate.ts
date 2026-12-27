@@ -110,6 +110,7 @@ const serviceSchema: z.ZodType<Service> = z.strictObject({
   icon: text,
   tests: z.array(testItemSchema),
   copyApproved: z.boolean(),
+  note: z.string().optional(),
 });
 
 const branchSchema: z.ZodType<Branch> = z.strictObject({
@@ -260,25 +261,89 @@ const siteDataSchema = z.strictObject({
     .array(serviceSchema)
     .superRefine(unique((service) => service.slug, "service slug")),
 
-  doctors: z.array(
-    z.strictObject({
-      name: text,
-      title: text,
-      qualifications: text,
-      serviceSlugs: z.array(z.string()),
-      photo: text.optional(),
-      pmdcNo: text.optional(),
-    }),
-  ),
+  founder: z.strictObject({
+    slug,
+    name: text,
+    nameAsOnOldSite: z.string(),
+    honours: text,
+    role: text,
+    titles: z.array(text).min(1),
+    qualifications: z.array(text).min(1),
+    formerRoles: z.array(
+      z.strictObject({
+        short: text,
+        title: text,
+        verified: z.boolean(),
+        note: z.string().optional(),
+      }),
+    ),
+    signageVerbatim: z.string(),
+    photo: mediaItemSchema,
+    messageVerbatim: z.string(),
+    message: text,
+    messageApproved: z.boolean(),
+  }),
 
-  stats: z.array(
-    z.strictObject({
-      label: text,
-      // A zero renders as the broken "0 K" counter from the old site.
-      value: z.number().positive("stat value must be greater than 0"),
-      suffix: z.string().optional(),
-    }),
-  ),
+  history: z.strictObject({
+    eyebrow: text,
+    heading: text,
+    verbatim: z.string(),
+    paragraphs: z.array(text).min(1),
+    callAnytime: z.array(e164).min(1),
+  }),
+
+  // Client-supplied only (CLAUDE.md rule 2): a monogram, never a stock face.
+  doctors: z
+    .array(
+      z.strictObject({
+        slug,
+        name: text,
+        specialty: text,
+        qualifications: z.array(text).min(1, "doctor needs a qualification"),
+        roles: z.array(text).min(1, "doctor needs a role"),
+        serviceSlugs: z.array(z.string()),
+        photo: mediaItemSchema.nullable(),
+        initials: z.string().regex(/^[A-Z]{1,3}$/, "1–3 capital letters"),
+        pmdcNo: text.nullable(),
+        note: z.string().optional(),
+      }),
+    )
+    .superRefine(unique((doctor) => doctor.slug, "doctor slug")),
+
+  stats: z
+    .array(
+      z
+        .strictObject({
+          id: slug,
+          value: z.number(),
+          display: z.string(),
+          label: z.string(),
+          icon: text,
+          source: z.enum(["old-site", "computed"]),
+          clientConfirmed: z.boolean(),
+          show: z.boolean(),
+          note: z.string().optional(),
+        })
+        .superRefine((stat, ctx) => {
+          if (!stat.show) return;
+          if (stat.label.trim() === "") {
+            ctx.addIssue({
+              code: "custom",
+              path: ["label"],
+              message: "a shown stat needs a label",
+            });
+          }
+          // A zero renders as the broken "0 K" counter from the old site.
+          if (!(stat.value > 0)) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["value"],
+              message: "a shown stat needs a value greater than 0",
+            });
+          }
+        }),
+    )
+    .superRefine(unique((stat) => stat.id, "stat id")),
 
   testimonials: z.array(
     z.strictObject({
@@ -327,6 +392,7 @@ const siteDataSchema = z.strictObject({
       contact: mediaItemSchema,
     }),
     about: z.strictObject({ lab: mediaItemSchema }),
+    real: z.record(z.string(), mediaItemSchema),
   }),
 
   brandTokens: z.strictObject({
@@ -412,6 +478,10 @@ const UNRENDERED_KEYS = new Set([
   "aboutVerbatim",
   "addressVerbatim",
   "legacyName",
+  "verbatim",
+  "messageVerbatim",
+  "signageVerbatim",
+  "nameAsOnOldSite",
 ]);
 
 /** Whole exports that are never shown to visitors. */
@@ -467,9 +537,17 @@ function scanRenderedText(
 
 type MediaEntry = { path: PropertyKey[]; item: MediaItem };
 
-/** Every photo in `media`, with where it is in the data. */
-function mediaEntries(media: SiteData["media"]): MediaEntry[] {
+type PhotoData = Pick<SiteData, "media" | "founder" | "doctors">;
+
+/** Every photo in the data (`media`, the founder, doctors), with where it is. */
+function mediaEntries({ media, founder, doctors }: PhotoData): MediaEntry[] {
   return [
+    { path: ["founder", "photo"], item: founder.photo },
+    ...doctors.flatMap((doctor, d) =>
+      doctor.photo
+        ? [{ path: ["doctors", d, "photo"], item: doctor.photo }]
+        : [],
+    ),
     ...media.hero.map((item, i) => ({ path: ["media", "hero", i], item })),
     ...Object.entries(media.services).map(([key, item]) => ({
       path: ["media", "services", key],
@@ -481,6 +559,10 @@ function mediaEntries(media: SiteData["media"]): MediaEntry[] {
     })),
     ...Object.entries(media.about).map(([key, item]) => ({
       path: ["media", "about", key],
+      item,
+    })),
+    ...Object.entries(media.real).map(([key, item]) => ({
+      path: ["media", "real", key],
       item,
     })),
   ];
@@ -522,7 +604,7 @@ function crossChecks(data: SiteData): Issue[] {
     }
   }
 
-  for (const { path, item } of mediaEntries(data.media)) {
+  for (const { path, item } of mediaEntries(data)) {
     if (!item.src.startsWith(`/images/${item.kind}/`)) {
       issues.push({
         path: [...path, "kind"],
@@ -575,7 +657,11 @@ function crossChecks(data: SiteData): Issue[] {
   // A flag forced on with nothing behind it would render an empty section.
   const flagNeedsData: [keyof SiteData["features"], boolean, string][] = [
     ["doctorsSection", data.doctors.length > 0, "doctors is empty"],
-    ["statsSection", data.stats.length > 0, "stats is empty"],
+    [
+      "statsSection",
+      data.stats.some((stat) => stat.show),
+      "no stat has show: true",
+    ],
     ["testimonials", data.testimonials.length > 0, "testimonials is empty"],
     [
       "testDirectory",
@@ -633,14 +719,15 @@ export function validateSiteData(data?: unknown): void {
 }
 
 /**
- * Photos in `media` whose file does not exist, as "path: message" lines.
- * `exists` is given the path below public/, e.g. "/images/real/…".
+ * Photos (in `media`, the founder's and any doctor's) whose file does not
+ * exist, as "path: message" lines. `exists` is given the path below public/,
+ * e.g. "/images/real/…".
  */
 export function findMissingMediaFiles(
   exists: (publicPath: string) => boolean,
-  media: SiteData["media"] = siteData.media as SiteData["media"],
+  data: PhotoData = siteData as unknown as PhotoData,
 ): string[] {
-  return mediaEntries(media)
+  return mediaEntries(data)
     .filter(({ item }) => !exists(item.src))
     .map(
       ({ path, item }) =>

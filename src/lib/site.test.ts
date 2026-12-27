@@ -134,7 +134,7 @@ describe("derived copy", () => {
 
   it("builds the offering from the service list", () => {
     expect(offeringPhrase(["laboratory", "diagnostics", "clinics"])).toBe(
-      "laboratory testing, ECG, ultrasound & Doppler and specialist clinics",
+      "laboratory testing, ECG, ultrasound & Doppler, radiology (X-ray) and specialist clinics",
     );
     expect(offeringPhrase()).toMatch(/and an on-site pharmacy$/);
   });

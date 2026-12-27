@@ -42,30 +42,62 @@ describe("flag-gated sections", () => {
     ).toBe("");
   });
 
-  it("render stats with grouped numbers and suffix", () => {
+  const sampleStat = {
+    id: "sample",
+    value: 12345,
+    display: "{n}+",
+    label: "Sample label",
+    icon: "Users",
+    source: "old-site",
+    clientConfirmed: false,
+    show: true,
+  } as const;
+
+  it("render shown stats with grouped numbers and their template", () => {
     const html = render(
       createElement(StatsSection, {
-        stats: [{ label: "Sample label", value: 12500, suffix: "+" }],
+        stats: [
+          sampleStat,
+          { ...sampleStat, id: "held", label: "Held label", show: false },
+        ],
       }),
     );
-    expect(html).toContain("12,500+");
+    expect(html).toContain("12,345+");
     expect(html).toContain("Sample label");
+    expect(html).not.toContain("Held label");
   });
 
-  it("render a doctor without a photo or PMDC number", () => {
+  it("render nothing when no stat is shown", () => {
+    expect(
+      render(
+        createElement(StatsSection, {
+          stats: [{ ...sampleStat, show: false }],
+        }),
+      ),
+    ).toBe("");
+  });
+
+  it("render a doctor without a photo as a monogram, without PMDC", () => {
     const html = render(
       createElement(DoctorsSection, {
         doctors: [
           {
+            slug: "sample-name",
             name: "Sample Name",
-            title: "Sample title",
-            qualifications: "Sample qualifications",
+            specialty: "Sample specialty",
+            qualifications: ["Sample qualification"],
+            roles: ["Sample role"],
             serviceSlugs: [],
+            photo: null,
+            initials: "SN",
+            pmdcNo: null,
           },
         ],
       }),
     );
     expect(html).toContain("Sample Name");
+    expect(html).toContain(">SN<");
+    expect(html).not.toContain("<img");
     expect(html).not.toContain("PMDC");
   });
 

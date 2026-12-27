@@ -35,6 +35,7 @@ export interface Service {
   /** Specific tests/procedures offered under this service. Empty until client supplies list. */
   tests: TestItem[];
   copyApproved: boolean;
+  note?: string;
 }
 
 export interface TestItem {
@@ -197,10 +198,10 @@ export const registrations = [
     claim: "Registered",
     explainer: "PNRA licenses facilities that use radiation equipment.",
     logo: "/brand/badges/pnra.png", // from https://ayyublabs.com/wp-content/uploads/2024/07/PNRA.png
-    appliesTo: ["saddar-rawalpindi"], // TODO(client): which branch/equipment does this licence cover?
+    appliesTo: ["saddar-rawalpindi"],
     verified: true,
     registrationNo: null as string | null, // TODO(client)
-    note: "PNRA licenses radiation equipment (e.g. X-ray). No X-ray service is listed on the current site; confirm what the licence covers.",
+    note: "Covers the X-ray (radiology) room.",
   },
 ] as const;
 
@@ -236,6 +237,62 @@ export const qualityPromise = [
 ] as const;
 
 /* ------------------------------------------------------------------ */
+/* 5a-ii. FOUNDER + HISTORY (/about), client content Dec 2026          */
+/* Sources: [old-site] screenshots of the previous ayyublabs.com;      */
+/* [signage] reception glass in the client's photos.                   */
+/* ------------------------------------------------------------------ */
+
+// Cropped from the old website screenshot (498px): render at ≤360px. Ask for the original.
+const founderPhoto: MediaItem = {
+  kind: "real",
+  src: "/images/real/optimized/founder-dr-muhammad-ayyub.jpg",
+  alt: "Portrait of Maj Gen (R) Prof. Dr. Muhammad Ayyub, founder of Ayyub Labs & Clinics",
+};
+
+export const founder = {
+  slug: "dr-muhammad-ayyub",
+  name: "Maj Gen (R) Prof. Dr. Muhammad Ayyub",
+  nameAsOnOldSite: "Major General Prof. Dr. Muhammad Ayyub",
+  honours: "HI (M)", // [signage] Hilal-i-Imtiaz (Military)
+  role: "Founder & CEO",
+  titles: ["Professor of Pathology", "Consultant Haematologist"], // [signage]
+  qualifications: ["MBBS", "PhD (London)", "MRCPath (UK)", "FRCPath (UK)"], // [old-site] + [signage]
+  /** Old-site wording until the client confirms the full institute names (see openQuestions). */
+  formerRoles: [
+    { short: "AFIP", title: "Former Commandant, AFIP", verified: true,
+      note: "Old site: 'Ex-commandant (AFIP)'. Show 'Armed Forces Institute of Pathology' once confirmed." },
+    { short: "AFIT", title: "Former Commandant, AFIT", verified: true,
+      note: "Old site: 'Ex-commandant (AFIT)'. Is it the Armed Forces Institute of Transfusion? Confirm before expanding." },
+  ],
+  signageVerbatim:
+    "Major General Muhammad Ayyub (R) HI (M), ns & wc / MBBS PhD (Lond), MRC Path (UK), FRC Path (UK) / Professor of Pathology / Consultant Haematologist",
+  photo: founderPhoto,
+  /** [old-site] The 'CEO's Message' section reused the general About paragraph word for word. */
+  messageVerbatim:
+    "Ayyub labs and clinics is serving in the health sector since 2016, we are providing the patients with reliable test results and making more convenient for people to access our services,We are committed to deliver quality healthcare.",
+  /** Same message, punctuation and grammar fixed only. */
+  message:
+    "Ayyub Labs & Clinics has served the health sector since 2016. We provide patients with reliable test results and make it more convenient for people to access our services. We are committed to delivering quality healthcare.",
+  messageApproved: true, // the cleaned version of his own published text
+} as const;
+
+export const history = {
+  eyebrow: "About Ayyub Labs",
+  heading: "History of Ayyub Labs",
+  /** [old-site] exactly as published */
+  verbatim:
+    "Ayyub Labs & clinics was established in 2016 by Maj Gen Muhammad Ayyub(r) MBBS,PHD(LONDON),MRC path(UK),FRC path(UK) Ex -commandant (AFIP) Ex-commandant (AFIT) Ayyub Labs is state of the art facility for Haematology, Microbiology, Histopathology, Chemical pathology & Radiology. We serve with great passion and maintain high international standards for ultimate patient care and service to the humanity.",
+  /** Edited for punctuation and flow only; no claims added or removed. */
+  paragraphs: [
+    "Ayyub Labs & Clinics was established in 2016 by Maj Gen (R) Prof. Dr. Muhammad Ayyub, MBBS, PhD (London), MRCPath (UK), FRCPath (UK), former Commandant of AFIP and AFIT.",
+    "Ayyub Labs is a state-of-the-art facility for haematology, microbiology, histopathology, chemical pathology and radiology. We serve with great passion and maintain high international standards of patient care and service to humanity.",
+  ],
+  /** Shown under the history on the old site. Derived, so a number is never typed twice. */
+  callAnytime: [contact.landline.e164, contact.mobile.e164],
+  // Milestones live in `timeline` (5a). The F-8 opening year is an open question.
+} as const;
+
+/* ------------------------------------------------------------------ */
 /* 5b. POLICIES shown to patients                                      */
 /* ------------------------------------------------------------------ */
 
@@ -269,10 +326,17 @@ const serviceList: Service[] = [
     summary: "Molecular testing that detects the genetic material of viruses and other pathogens with high sensitivity." },
   { slug: "bone-marrow-aspiration-trephine-biopsy", name: "Bone Marrow Aspiration & Trephine Biopsy", legacyName: "Bone Marrow Aspiration/Terphine Bio", category: "laboratory", icon: "Syringe", tests: [], copyApproved: false,
     summary: "Sampling of bone marrow to investigate blood disorders and certain cancers, performed by a specialist." },
+  // Named in the client's history text (Dec 2026).
+  { slug: "chemical-pathology", name: "Chemical Pathology", legacyName: "Chemical pathology", category: "laboratory", icon: "FlaskConical", tests: [], copyApproved: false,
+    summary: "Blood and urine chemistry tests, such as sugar, kidney and liver function, lipids and hormones, used to check how the body's organs are working." },
   { slug: "ecg", name: "ECG", legacyName: "ECG", category: "diagnostics", icon: "HeartPulse", tests: [], copyApproved: false,
     summary: "A quick, painless recording of the heart's electrical activity to check rhythm and detect signs of heart disease." },
   { slug: "ultrasound-doppler", name: "Ultrasound & Doppler", legacyName: "Ultrasound/Doppler", category: "diagnostics", icon: "Waves", tests: [], copyApproved: false,
     summary: "Radiation-free imaging of organs and soft tissue; Doppler studies assess blood flow through vessels." },
+  // Named in the client's history text; X-ray room in the Dec 2026 photos (and the PNRA registration).
+  { slug: "radiology-x-ray", name: "Radiology (X-ray)", legacyName: "Radiology", category: "diagnostics", icon: "Scan", tests: [], copyApproved: false,
+    summary: "X-ray imaging of bones and the chest, performed in a dedicated radiation-shielded room.",
+    note: "Draft said 'Digital X-ray'; add 'Digital' back only once the client confirms (see openQuestions)." },
   { slug: "dermatology", name: "Dermatology Clinic", legacyName: "Dermatologist", category: "clinics", icon: "Sparkles", tests: [], copyApproved: false,
     summary: "Consultations with a dermatologist for skin, hair and nail conditions." },
   { slug: "diet-nutrition", name: "Diet & Nutrition", legacyName: "Diet & Nutrition", category: "clinics", icon: "Apple", tests: [], copyApproved: false,
@@ -293,12 +357,120 @@ export const services: Service[] = serviceList.map((service) => ({
 /* 7. PEOPLE / STATS / TESTIMONIALS — all missing on current site      */
 /* ------------------------------------------------------------------ */
 
-export const doctors: Array<{ name: string; title: string; qualifications: string; serviceSlugs: string[]; photo?: string; pmdcNo?: string }> = [];
-// TODO(client): roster with PMDC numbers. Section stays hidden while empty.
+export interface Doctor {
+  slug: string;
+  name: string;
+  specialty: string;
+  qualifications: string[];
+  roles: string[];
+  serviceSlugs: string[]; // links doctor cards to service pages
+  /** null → brand monogram from `initials`. Never a stock or AI face. */
+  photo: MediaItem | null;
+  initials: string;
+  pmdcNo: string | null; // TODO(client)
+  note?: string;
+}
 
-export const stats: Array<{ label: string; value: number; suffix?: string }> = [];
-// Current About page shows counters stuck at "0 K" / "0 M" (broken). Only "9+ years" is derivable
-// from foundedYear; compute it, don't hard-code. Do not invent volume numbers.
+/** [old-site] "Doctors on Board", typos fixed, wording otherwise kept. The founder has his own section. */
+export const doctors: Doctor[] = [
+  {
+    slug: "dr-muhammad-adil-ayub",
+    name: "Dr. Muhammad Adil Ayub",
+    specialty: "Haematology",
+    qualifications: ["MBBS", "MPhil (Haematology)", "MSPH (QAU)", "CHPE (Medical Education)"],
+    roles: ["Consultant Haematologist", "Assistant Professor of Pathology"],
+    serviceSlugs: ["haematology", "bone-marrow-aspiration-trephine-biopsy"],
+    photo: null,
+    initials: "MA",
+    pmdcNo: null,
+    note: "Surname spelled 'Ayub' (one y) on the old site; founder is 'Ayyub'. Confirm both spellings.",
+  },
+  {
+    slug: "dr-sanam-harris",
+    name: "Dr. Sanam Harris",
+    specialty: "Dermatology & Aesthetics",
+    qualifications: ["MBBS", "CHPE (Medical Education)", "Derma Cert (NSU)", "MHPE (KMU)"],
+    roles: ["Aesthetician and Laser Specialist"],
+    serviceSlugs: ["dermatology"],
+    photo: null,
+    initials: "SH",
+    pmdcNo: null,
+  },
+  {
+    slug: "dr-shahid-khalil",
+    name: "Dr. Shahid Khalil",
+    specialty: "Cardiac Surgery",
+    qualifications: ["MBBS", "FCPS (Cardiac Surgery)", "FACS (USA)"],
+    roles: ["Professor of Cardiac Surgery", "Consultant Cardiac Surgeon, Mega Medical Complex, Mall Road, Saddar, Rawalpindi"],
+    serviceSlugs: ["ecg"],
+    photo: null,
+    initials: "SK",
+    pmdcNo: null,
+    note: "Old site lists his practice as Mega Medical Complex. Confirm he consults through Ayyub Labs and which days.",
+  },
+];
+
+export interface Stat {
+  id: string;
+  value: number;
+  /** As the old site wrote it; for the audit trail. The UI formats `value`. */
+  display: string;
+  label: string;
+  icon: string; // lucide-react
+  source: "old-site" | "computed";
+  clientConfirmed: boolean;
+  /** Only `show: true` stats render. */
+  show: boolean;
+  note?: string;
+}
+
+/** Current year in Asia/Karachi (the build's year, as pages are static). */
+const karachiYear = Number(new Intl.DateTimeFormat("en-GB", { timeZone: timezone, year: "numeric" }).format(new Date()));
+
+/** [old-site] stats band. Never invent or round numbers; "years" is computed from foundedYear. */
+export const stats: Stat[] = [
+  {
+    id: "years",
+    value: karachiYear - brand.foundedYear.value, // computed, never hard-coded
+    display: "{n}+",
+    label: "Years of experience",
+    icon: "Award",
+    source: "computed",
+    clientConfirmed: true,
+    show: true,
+    note: "Old site said '9+'. Computed from 2016 it is 10+ in 2026.",
+  },
+  {
+    id: "patients-treated",
+    value: 860_000,
+    display: "860K",
+    label: "Patients treated annually",
+    icon: "Users",
+    source: "old-site",
+    clientConfirmed: false,
+    show: true,
+  },
+  {
+    id: "tests",
+    value: 2_000_000,
+    display: "2M",
+    label: "Tests per annum",
+    icon: "TestTube",
+    source: "old-site",
+    clientConfirmed: false,
+    show: true,
+  },
+  {
+    id: "patients-per-annum",
+    value: 1_200_000,
+    display: "1.2M",
+    label: "Patients per annum",
+    icon: "HeartPulse",
+    source: "old-site",
+    clientConfirmed: false,
+    show: false, // HELD: contradicts 'patients-treated' (860K vs 1.2M patients a year). Flip to true only after the client explains the difference.
+  },
+];
 
 export const testimonials: Array<{ quote: string; author: string; source: "google" | "direct" }> = [];
 // TODO(client): real Google reviews only (with permission). Never fabricate.
@@ -317,8 +489,8 @@ export const faqs: Array<{ question: string; answer: string }> = [];
 export const features = {
   testDirectory: false, // flip when services[].tests populated with prices (run `pnpm import-tests`)
   homeSampling: false, // TODO(client): do they offer it? which areas, what fee?
-  doctorsSection: false, // flips automatically if doctors.length > 0 (see lib)
-  statsSection: false,
+  doctorsSection: doctors.length > 0,
+  statsSection: false, // resolvedFeatures turns it on when a stat has show: true
   testimonials: false,
   reportPortalUrl: null as string | null, // TODO(client): LIS portal URL if one exists
   urduToggle: false, // phase 2
@@ -371,6 +543,26 @@ export interface HeroSlide extends MediaItem {
 
 export type BannerKey = "about" | "services" | "reports" | "locations" | "contact";
 
+/** The client's own photos (Dec 2026), from public/images/real. */
+const realPhotos = {
+  receptionFront: { kind: "real", src: "/images/real/optimized/reception-front.jpg",
+    alt: "Ayyub Labs reception desk, with the founder's name and qualifications on the glass behind" },
+  entranceSign: { kind: "real", src: "/images/real/optimized/entrance-welcome-sign.jpg",
+    alt: "Welcome to Ayyub Labs & Clinics sign with the lab's logo above the entrance" },
+  receptionStaff: { kind: "real", src: "/images/real/optimized/reception-desk-staff.jpg",
+    alt: "Ayyub Labs staff member at the reception desk" },
+  careArea1: { kind: "real", src: "/images/real/optimized/patient-care-area-1.jpg",
+    alt: "Clean patient care area with curtained beds" },
+  careArea2: { kind: "real", src: "/images/real/optimized/patient-care-area-2.jpg",
+    alt: "Patient beds separated by privacy curtains" },
+  xrayRoom: { kind: "real", src: "/images/real/optimized/xray-room.jpg",
+    alt: "X-ray machine in the radiology room" },
+  xrayRoomPortrait: { kind: "real", src: "/images/real/optimized/xray-room-portrait.jpg",
+    alt: "X-ray machine and examination table in the radiology room" },
+} satisfies Record<string, MediaItem>;
+
+export type RealPhotoKey = keyof typeof realPhotos;
+
 export const media: {
   hero: HeroSlide[];
   /** By service slug. A service with no photo is left out. */
@@ -378,18 +570,21 @@ export const media: {
   banners: Record<BannerKey, MediaItem>;
   /** Photos for the About page's own panels (the banner is banners.about). */
   about: { lab: MediaItem };
+  /** Every real photo by name, for galleries and panels. */
+  real: Record<RealPhotoKey, MediaItem>;
 } = {
   hero: [
-    { kind: "stock", src: "/images/stock/optimized/hero-1-lab.jpg", focal: "right", alt: "Gloved hands drawing liquid from a small vial beside a rack of blue-capped test tubes" },
-    { kind: "stock", src: "/images/stock/optimized/hero-2-samples.jpg", focal: "center", alt: "Twelve glass test tubes of blue liquid in a wooden rack, seen from above" },
-    { kind: "stock", src: "/images/stock/optimized/hero-3-care.jpg", focal: "center", alt: "Hands holding a stethoscope in front of a white coat" },
+    { ...realPhotos.receptionFront, focal: "center" },
+    { ...realPhotos.entranceSign, focal: "center" },
+    { ...realPhotos.careArea2, focal: "center" },
   ],
   services: {
     haematology: { kind: "stock", src: "/images/stock/optimized/svc-haematology.jpg", alt: "Gloved hand sorting barcoded blood sample tubes in a lab rack" },
     microbiology: { kind: "stock", src: "/images/stock/optimized/svc-microbiology.jpg", alt: "Gloved hands streaking a sample onto a red culture plate" },
     histopathology: { kind: "stock", src: "/images/stock/optimized/svc-histopathology.jpg", alt: "Gloved hand placing a dish under a laboratory microscope" },
     "pcr-lab": { kind: "stock", src: "/images/stock/optimized/svc-pcr.jpg", alt: "Gloved hands pipetting into small sample tubes in a molecular lab" },
-    "bone-marrow-aspiration-trephine-biopsy": { kind: "stock", src: "/images/stock/optimized/svc-bone-marrow.jpg", alt: "Gloved hands adjusting a laboratory microscope" },
+    "bone-marrow-aspiration-trephine-biopsy": realPhotos.careArea1,
+    "radiology-x-ray": realPhotos.xrayRoom,
     ecg: { kind: "stock", src: "/images/stock/optimized/svc-ecg.jpg", alt: "Patient monitor screen showing a green heartbeat trace" },
     "ultrasound-doppler": { kind: "stock", src: "/images/stock/optimized/svc-ultrasound.jpg", alt: "Ultrasound machine with a screen, control panel and scanning probes beside an examination bed" },
     dermatology: { kind: "stock", src: "/images/stock/optimized/svc-dermatology.jpg", alt: "Doctor in a white coat going through a medical history form with a patient" },
@@ -398,16 +593,17 @@ export const media: {
     pharmacy: { kind: "stock", src: "/images/stock/optimized/svc-pharmacy.jpg", alt: "Pharmacy shelves stocked with boxes of medicine" },
   },
   banners: {
-    about: { kind: "stock", src: "/images/stock/optimized/banner-about.jpg", alt: "Two people working at a laboratory bench with tubing and glass bottles, in black and white" },
+    about: realPhotos.entranceSign,
     services: { kind: "stock", src: "/images/stock/optimized/banner-services.jpg", alt: "Person in a white coat working at a laboratory bench" },
-    reports: { kind: "stock", src: "/images/stock/optimized/banner-reports.jpg", alt: "Laboratory bench with a notebook and racks of labelled sample tubes" },
+    reports: realPhotos.receptionStaff,
     locations: { kind: "stock", src: "/images/stock/optimized/banner-locations.jpg", alt: "Faisal Mosque in Islamabad at sunset" },
-    contact: { kind: "stock", src: "/images/stock/optimized/banner-contact.jpg", alt: "Reception desk under a lit Reception sign" },
+    contact: realPhotos.receptionStaff,
   },
   about: {
-    // Same stock photo as hero slide 1 until real photos of the lab arrive.
+    // Stock until the client sends a photo of the lab itself.
     lab: { kind: "stock", src: "/images/stock/optimized/hero-1-lab.jpg", alt: "Gloved hands drawing liquid from a small vial beside a rack of blue-capped test tubes" },
   },
+  real: realPhotos,
 };
 
 /* ------------------------------------------------------------------ */
@@ -483,5 +679,15 @@ export const openQuestions = [
   "Does each branch have its own email, or is info@ayyublabs.com used for both?",
   "Our story timeline: which year did each branch open, and any other milestones worth listing?",
   "Frequently asked questions with approved answers (shown on the home page)?",
-  "Replace before launch: banner-about (black-and-white 1960s photo with identifiable people; reads as our own history), banner-reports (a person's name and another university are readable), banner-contact (another organisation's reception), svc-ecg (patient monitor with a low oxygen reading, not an ECG), svc-pharmacy (readable prescription brands).",
+  "Replace before launch: svc-ecg (patient monitor with a low oxygen reading, not an ECG), svc-pharmacy (readable prescription brands).",
+  // Dec 2026 content update
+  "Stats: the old site shows both '860K patients treated annually' and '1.2M patients per annum'. Which is right? Are 860K patients and 2M tests a year your real current figures?",
+  "Are all the photos from the Saddar branch? Any photos of F-8?",
+  "Original (non-WhatsApp) files of the photos, and the original portrait of Maj Gen Ayyub.",
+  "Headshots of Dr. Adil Ayub, Dr. Sanam Harris and Dr. Shahid Khalil, plus their PMDC numbers.",
+  "Does Dr. Shahid Khalil consult through Ayyub Labs? Which days, which branch?",
+  "What is the curtained bed area used for (procedures, observation, day care)?",
+  "Is the X-ray digital? Any other radiology (ultrasound already listed)?",
+  "Spelling: 'Ayyub' (founder) vs 'Ayub' (Dr. Adil). Both correct?",
+  "Is 'AFIT' the Armed Forces Institute of Transfusion?",
 ] as const;

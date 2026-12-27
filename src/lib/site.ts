@@ -411,6 +411,9 @@ export const directoryTests: DirectoryTest[] = services.flatMap((service) =>
 /* Feature flags                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Stats the client has cleared for display (`show: true`), in data order. */
+export const shownStats = stats.filter((stat) => stat.show);
+
 export type ResolvedFeatures = {
   testDirectory: boolean;
   homeSampling: boolean;
@@ -430,7 +433,7 @@ export const resolvedFeatures: ResolvedFeatures = {
   testDirectory: features.testDirectory,
   homeSampling: features.homeSampling,
   doctorsSection: features.doctorsSection || doctors.length > 0,
-  statsSection: features.statsSection || stats.length > 0,
+  statsSection: features.statsSection || shownStats.length > 0,
   testimonials: features.testimonials || testimonials.length > 0,
   reportPortalUrl: features.reportPortalUrl,
   urduToggle: features.urduToggle,

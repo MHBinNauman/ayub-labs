@@ -21,7 +21,7 @@ describe("filterServices", () => {
       category: "diagnostics",
       q: "",
     });
-    expect(slugs(diagnostics)).toEqual(["ecg", "ultrasound-doppler"]);
+    expect(slugs(diagnostics)).toEqual(["ecg", "ultrasound-doppler", "radiology-x-ray"]);
   });
 
   it("matches the name, ranked first", () => {

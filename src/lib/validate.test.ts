@@ -50,10 +50,10 @@ describe("validateSiteData", () => {
 
   it.each(["", "   "])("rejects a photo with empty alt text (%j)", (alt) => {
     const issues = issuesAfter((data) => {
-      data.media.banners.about.alt = alt;
+      data.media.banners.locations.alt = alt;
     });
     expect(issues).toEqual([
-      "media.banners.about.alt: alt text must not be empty",
+      "media.banners.locations.alt: alt text must not be empty",
     ]);
   });
 
@@ -71,28 +71,28 @@ describe("validateSiteData", () => {
 
   it("rejects a photo that was never processed", () => {
     const issues = issuesAfter((data) => {
-      data.media.banners.contact.src = "/images/stock/optimized/nope.jpg";
+      data.media.banners.services.src = "/images/stock/optimized/nope.jpg";
     });
     expect(issues).toEqual([
-      expect.stringMatching(/^media\.banners\.contact\.src: .*pnpm images/),
+      expect.stringMatching(/^media\.banners\.services\.src: .*pnpm images/),
     ]);
   });
 
   it("rejects an original instead of its optimised copy", () => {
     const issues = issuesAfter((data) => {
-      data.media.banners.contact.src = "/images/stock/banner-contact.jpg";
+      data.media.banners.services.src = "/images/stock/banner-services.jpg";
     });
     expect(issues).toEqual([
-      expect.stringMatching(/^media\.banners\.contact\.src: must be an optim/),
+      expect.stringMatching(/^media\.banners\.services\.src: must be an optim/),
     ]);
   });
 
   it("rejects a kind that does not match the folder", () => {
     const issues = issuesAfter((data) => {
-      data.media.hero[1].kind = "real";
+      data.media.banners.locations.kind = "real";
     });
     expect(issues).toEqual([
-      expect.stringMatching(/^media\.hero\[1\]\.kind: is "real" but/),
+      expect.stringMatching(/^media\.banners\.locations\.kind: is "real" but/),
     ]);
   });
 
@@ -225,11 +225,52 @@ describe("validateSiteData", () => {
 
   it("rejects a feature flag that is on with no data behind it", () => {
     const issues = issuesAfter((data) => {
+      data.doctors = [];
       (data.features.doctorsSection as boolean) = true;
     });
     expect(issues).toEqual([
       "features.doctorsSection: is on but doctors is empty",
     ]);
+  });
+
+  it("rejects the stats flag when no stat is shown", () => {
+    const issues = issuesAfter((data) => {
+      data.stats.forEach((stat) => (stat.show = false));
+      (data.features.statsSection as boolean) = true;
+    });
+    expect(issues).toEqual([
+      "features.statsSection: is on but no stat has show: true",
+    ]);
+  });
+
+  it("rejects a doctor without a name, qualification or role", () => {
+    const issues = issuesAfter((data) => {
+      data.doctors[0].name = "";
+      data.doctors[0].qualifications = [];
+      data.doctors[0].roles = [];
+    });
+    expect(issues).toEqual([
+      "doctors[0].name: must not be empty",
+      "doctors[0].qualifications: doctor needs a qualification",
+      "doctors[0].roles: doctor needs a role",
+    ]);
+  });
+
+  it("rejects a shown stat without a label or value, but not a held one", () => {
+    const shown = issuesAfter((data) => {
+      data.stats[1].label = "";
+      data.stats[1].value = 0;
+    });
+    expect(shown).toEqual([
+      "stats[1].label: a shown stat needs a label",
+      "stats[1].value: a shown stat needs a value greater than 0",
+    ]);
+    const held = issuesAfter((data) => {
+      data.stats[3].show = false;
+      data.stats[3].label = "";
+      data.stats[3].value = 0;
+    });
+    expect(held).toEqual([]);
   });
 
   it('rejects any trust claim other than "Registered"', () => {
@@ -300,5 +341,12 @@ describe("media files", () => {
     expect(() => validateMediaFiles((path) => path !== missing)).toThrowError(
       /failed validation \(1 issue\)/,
     );
+  });
+
+  it("requires the founder photo to exist", () => {
+    const missing = siteData.founder.photo.src;
+    expect(findMissingMediaFiles((path) => path !== missing)).toEqual([
+      `founder.photo.src: public${missing} does not exist`,
+    ]);
   });
 });
