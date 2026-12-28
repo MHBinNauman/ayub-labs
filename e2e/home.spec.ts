@@ -40,11 +40,7 @@ test("data-backed sections render only when enabled", async ({
     page.getByRole("heading", { name: "Doctors on Board", exact: true }),
   ).toHaveCount(resolvedFeatures.doctorsSection ? 1 : 0);
   if (resolvedFeatures.doctorsSection) {
-    await expect(
-      page
-        .locator("section", { has: page.locator("#doctors-heading") })
-        .getByRole("listitem"),
-    ).toHaveCount(doctors.length);
+    await expect(page.locator("#doctors li[id]")).toHaveCount(doctors.length);
   }
   await expect(
     page.getByRole("heading", { name: "What patients say" }),

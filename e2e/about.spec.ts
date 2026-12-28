@@ -96,11 +96,7 @@ test.describe("/about", () => {
       page.getByRole("heading", { name: "Doctors on Board" }),
     ).toHaveCount(resolvedFeatures.doctorsSection ? 1 : 0);
     if (resolvedFeatures.doctorsSection) {
-      await expect(
-        page
-          .locator("section", { has: page.locator("#doctors-heading") })
-          .getByRole("listitem"),
-      ).toHaveCount(doctors.length);
+      await expect(page.locator("#doctors li[id]")).toHaveCount(doctors.length);
     }
     await expect(page.locator("body")).not.toContainText(/TODO|Lorem|0 ?K\b/);
     await expect(page.getByText("Draft copy.")).toHaveCount(0);

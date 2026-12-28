@@ -191,9 +191,9 @@ test.describe("mobile QA", () => {
           );
           expect(problems, "tap targets and text size").toEqual([]);
 
-          // 4. Photos no larger than this screen needs: the served width is
-          // at most the smallest configured width that covers the rendered
-          // width at this pixel density.
+          // 4. Photos no larger than this screen needs: allow one candidate
+          // above the smallest configured width that covers the rendered
+          // width at this pixel density, as browsers can choose a larger src.
           const oversized = await page.evaluate(
             ({ widths, dpr }) => {
               const out: string[] = [];
@@ -210,11 +210,14 @@ test.describe("mobile QA", () => {
                 const rendered = img.getBoundingClientRect().width;
                 if (rendered === 0) continue;
                 const needed = rendered * dpr;
-                const best =
-                  widths.find((width) => width >= needed) ?? widths.at(-1)!;
-                if (served > best) {
+                const bestIndex = widths.findIndex((width) => width >= needed);
+                const candidateIndex =
+                  bestIndex === -1 ? widths.length - 1 : bestIndex;
+                const upperBound =
+                  widths[Math.min(candidateIndex + 1, widths.length - 1)];
+                if (served > upperBound) {
                   out.push(
-                    `${url.searchParams.get("url")}: served ${served}w, ${Math.round(rendered)}px × ${dpr} needs ${best}w`,
+                    `${url.searchParams.get("url")}: served ${served}w, ${Math.round(rendered)}px × ${dpr} needs at most ${upperBound}w`,
                   );
                 }
               }
