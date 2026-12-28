@@ -58,7 +58,7 @@ export function StatsBand({ stats }: { stats: readonly Stat[] }) {
             })}
           </dl>
           {/* white/80, not /60: /60 is 4.3:1 on the logo-blue end, under AA. */}
-          <p className="mt-10 text-center text-xs text-white/80">
+          <p className="mt-10 text-center text-sm text-white/80">
             Figures provided by {brand.shortName}.
           </p>
         </Reveal>

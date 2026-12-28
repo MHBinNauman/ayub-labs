@@ -1,8 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
-import { brand, branches, media, services } from "../src/data/site-data";
+import {
+  brand,
+  branches,
+  doctors,
+  media,
+  services,
+  stats,
+  testimonials,
+} from "../src/data/site-data";
 import {
   keepHyphens,
   reportSteps,
+  resolvedFeatures,
   whyChooseItems,
   yearsServing,
 } from "../src/lib/site";
@@ -23,15 +32,28 @@ test("home page has the SEO title and hero heading", async ({ page }) => {
   );
 });
 
-test("hidden sections stay hidden while their data is empty", async ({
+test("data-backed sections render only when enabled", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Doctors" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Doctors on Board", exact: true }),
+  ).toHaveCount(resolvedFeatures.doctorsSection ? 1 : 0);
+  if (resolvedFeatures.doctorsSection) {
+    await expect(
+      page
+        .locator("section", { has: page.locator("#doctors-heading") })
+        .getByRole("listitem"),
+    ).toHaveCount(doctors.length);
+  }
   await expect(
     page.getByRole("heading", { name: "What patients say" }),
-  ).toHaveCount(0);
-  await expect(page.getByLabel("Key figures")).toHaveCount(0);
+  ).toHaveCount(
+    resolvedFeatures.testimonials && testimonials.length > 0 ? 1 : 0,
+  );
+  await expect(page.getByLabel("Key figures")).toHaveCount(
+    resolvedFeatures.statsSection && stats.some((stat) => stat.show) ? 1 : 0,
+  );
   await expect(page.locator("body")).not.toContainText(/TODO|Lorem|0 ?K\b/);
 });
 
@@ -104,6 +126,7 @@ test("section order below the hero", async ({ page }) => {
     "about-heading",
     "why-heading",
     "report-heading",
+    ...(resolvedFeatures.doctorsSection ? ["doctors-heading"] : []),
     "locations-heading",
     "home-cta-heading",
   ]);

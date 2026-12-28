@@ -1,76 +1,81 @@
 import { expect, test } from "@playwright/test";
-import { brand, media, registrations } from "../src/data/site-data";
-import { whyChooseItems } from "../src/lib/site";
+import {
+  brand,
+  doctors,
+  founder,
+  history,
+  media,
+  registrations,
+} from "../src/data/site-data";
+import { resolvedFeatures, verifiedRegistrations } from "../src/lib/site";
 
 test.describe("/about", () => {
   test("page structure", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      `About ${brand.displayName}`,
+      `About ${brand.shortName}`,
     );
-    await expect(
-      page.getByRole("main").getByText(brand.aboutDraft),
-    ).toBeVisible();
-    for (const name of [
-      "Our lab",
-      "How we got here",
-      "Who we are registered with",
-      `“${brand.tagline.value}”`,
-      "Ready when you are",
-    ]) {
+    for (const name of [history.heading, founder.name, "Ready when you are"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    if (verifiedRegistrations.length > 0) {
+      await expect(
+        page.getByRole("heading", {
+          level: 2,
+          name: "Who we are registered with",
+        }),
+      ).toBeVisible();
+    }
+    if (resolvedFeatures.doctorsSection) {
+      await expect(
+        page.getByRole("heading", { level: 2, name: "Doctors on Board" }),
+      ).toBeVisible();
     }
   });
 
-  test("'Our lab' panel: lab photo, About copy and the facts checklist", async ({
+  test("history panel: reception photo, history copy and call numbers", async ({
     page,
   }) => {
     await page.goto("/about");
     const section = page.locator("section", {
-      has: page.locator("#lab-heading"),
+      has: page.locator("#history-heading"),
     });
     await expect(
-      section.getByRole("heading", { level: 2, name: "Our lab" }),
+      section.getByRole("heading", { level: 2, name: history.heading }),
     ).toBeVisible();
     await expect(
-      section.getByRole("img", { name: media.about.lab.alt }),
+      section.getByRole("img", { name: media.real.receptionFront.alt }),
     ).toBeVisible();
-    await expect(
-      section.getByRole("heading", { level: 3, name: "Why choose us" }),
-    ).toBeVisible();
-    await expect(section.getByRole("list").getByRole("listitem")).toHaveCount(
-      whyChooseItems.length,
-    );
+    for (const paragraph of history.paragraphs) {
+      await expect(section.getByText(paragraph)).toBeVisible();
+    }
+    for (const number of history.callAnytime) {
+      await expect(section.locator(`a[href="tel:${number}"]`)).toBeVisible();
+    }
   });
 
-  test("milestones reveal one by one; registration tiles lift", async ({
+  test("registration tiles reveal one by one and lift", async ({
     page,
   }) => {
     await page.goto("/about");
-    const story = page.locator("section", {
-      has: page.locator("#story-heading"),
-    });
-    const milestones = story.getByRole("listitem");
-    for (const milestone of await milestones.all()) {
-      await expect(milestone).toHaveAttribute("data-reveal");
-    }
     const tiles = page
       .locator("section", { has: page.locator("#registrations-heading") })
       .getByRole("listitem");
+    await expect(tiles).toHaveCount(verifiedRegistrations.length);
     for (const tile of await tiles.all()) {
+      await expect(tile).toHaveAttribute("data-reveal");
       await expect(tile).toHaveClass(/card-hover/);
     }
   });
 
-  test("timeline starts at the founding year and ends today", async ({
+  test("history includes the founding year", async ({
     page,
   }) => {
     await page.goto("/about");
-    const items = page
-      .getByRole("region", { name: "How we got here" })
-      .getByRole("listitem");
-    await expect(items.first()).toContainText(String(brand.foundedYear.value));
-    await expect(items.last()).toContainText("Today");
+    const section = page.locator("section", {
+      has: page.locator("#history-heading"),
+    });
+    await expect(section).toContainText(String(brand.foundedYear.value));
   });
 
   test("registrations are explained, never called accreditation", async ({
@@ -87,7 +92,16 @@ test.describe("/about", () => {
 
   test("hidden sections stay hidden", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByRole("heading", { name: "Doctors" })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Doctors on Board" }),
+    ).toHaveCount(resolvedFeatures.doctorsSection ? 1 : 0);
+    if (resolvedFeatures.doctorsSection) {
+      await expect(
+        page
+          .locator("section", { has: page.locator("#doctors-heading") })
+          .getByRole("listitem"),
+      ).toHaveCount(doctors.length);
+    }
     await expect(page.locator("body")).not.toContainText(/TODO|Lorem|0 ?K\b/);
     await expect(page.getByText("Draft copy.")).toHaveCount(0);
   });

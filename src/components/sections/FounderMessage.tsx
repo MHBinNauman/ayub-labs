@@ -35,7 +35,7 @@ export function FounderMessage() {
             {founder.qualifications.map((qualification) => (
               <li
                 key={qualification}
-                className="rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white"
+                className="rounded-full bg-navy px-3 py-1 text-sm font-semibold text-white"
               >
                 {qualification}
               </li>
