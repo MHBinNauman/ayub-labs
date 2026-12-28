@@ -106,7 +106,7 @@ export function FacilitiesLightbox({ tiles }: { tiles: GalleryTile[] }) {
                     sizes={
                       tile.layout === "tall"
                         ? "(min-width: 48rem) 33vw, calc(100vw - 2rem)"
-                        : "(min-width: 48rem) 66vw, calc(100vw - 2rem)"
+                        : "(min-width: 80rem) 805px, (min-width: 48rem) 66vw, calc(100vw - 2rem)"
                     }
                     placeholder="blur"
                     blurDataURL={tile.blurDataURL}
