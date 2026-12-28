@@ -82,7 +82,7 @@ export function DoctorsSection({ doctors }: { doctors: readonly Doctor[] }) {
                 {doctor.name}
               </h3>
               <p className="mt-2">
-                <span className="inline-block rounded-full bg-tint px-3 py-1 text-xs font-semibold text-navy">
+                <span                 className="inline-block rounded-full bg-tint px-3 py-1 text-sm font-semibold text-navy">
                   {doctor.specialty}
                 </span>
               </p>
